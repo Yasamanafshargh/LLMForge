@@ -15,6 +15,7 @@ class PipelineService:
         documents: list[Document],
         dataset,
         experiment_name: str,
+        configuration: dict | None = None,
     ) -> dict:
 
         if not isinstance(pipeline, Pipeline):
@@ -36,13 +37,14 @@ class PipelineService:
             status="running",
             input_count=len(documents),
             configuration={
+                **(configuration or {}),
                 "pipeline_stages": [
                     {
                         "name": stage.__class__.__name__,
                         "type": stage.__class__.__bases__[0].__name__,
                     }
                     for stage in pipeline.stages
-                ]
+                ],
             },
         )
         try:

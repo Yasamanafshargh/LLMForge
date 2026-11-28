@@ -40,9 +40,27 @@
         </div>
 
         <div class="form-field">
-            <label for="{{ form.pipeline_type.id_for_label }}">Preprocessing Pipeline</label>
+            <label for="{{ form.pipeline_type.id_for_label }}">
+                Preprocessing Pipeline
+            </label>
             {{ form.pipeline_type }}
             {{ form.pipeline_type.errors }}
+        </div>
+        
+        <div class="form-field">
+            <label for="{{ form.morphology_language.id_for_label }}">
+                Morphology Language
+            </label>
+            {{ form.morphology_language }}
+            {{ form.morphology_language.errors }}
+        </div>
+        
+        <div class="form-field">
+            <label for="{{ form.morphology_mode.id_for_label }}">
+                Morphology Mode
+            </label>
+            {{ form.morphology_mode }}
+            {{ form.morphology_mode.errors }}
         </div>
 
         <div class="experiment-actions">

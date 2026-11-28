@@ -39,6 +39,68 @@
     </div>
 </div>
 
+<div class="content-card experiment-config-card">
+    <div class="card-header">
+        <div>
+            <h2>Experiment Configuration</h2>
+            <p>Settings used during this experiment.</p>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span>Pipeline</span>
+            <h2>
+                {% if experiment.configuration.pipeline_type == "normalization" %}
+                    Persian Normalization
+                {% elif experiment.configuration.pipeline_type == "normalization_chunking" %}
+                    Normalization + Chunking
+                {% elif experiment.configuration.pipeline_type == "tokenization" %}
+                    Tokenization
+                {% elif experiment.configuration.pipeline_type == "morphology" %}
+                    Tokenization + Morphology
+                {% elif experiment.configuration.pipeline_type == "full_preprocessing" %}
+                    Full Preprocessing
+                {% elif experiment.configuration.pipeline_type == "full_preprocessing_morphology" %}
+                    Full Preprocessing + Morphology
+                {% else %}
+                    Not recorded
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Morphology Language</span>
+            <h2>
+                {% if experiment.configuration.morphology_language == "persian" %}
+                    Persian
+                {% elif experiment.configuration.morphology_language == "english" %}
+                    English
+                {% else %}
+                    Not applicable
+                {% endif %}
+            </h2>
+        </div>
+
+        <div class="stat-card">
+            <span>Morphology Mode</span>
+            <h2>
+                {% if experiment.configuration.morphology_mode == "stem" %}
+                    Stemming
+                {% elif experiment.configuration.morphology_mode == "lemma" %}
+                    Lemmatization
+                {% elif experiment.configuration.morphology_mode == "both" %}
+                    Stemming + Lemmatization
+                {% else %}
+                    Not applicable
+                {% endif %}
+            </h2>
+        </div>
+
+    </div>
+</div>
+
 <h2 class="section-title">Pipeline Execution</h2>
 <div class="pipeline-workflow">
 
@@ -97,19 +159,34 @@
         <p class="error-text">{{ stage.error }}</p>
     {% endif %}
 
+
     <div class="stage-table-wrapper">
         <table class="stage-results-table">
             <thead>
                 <tr>
                     <th>Document</th>
                     <th>Processed Text</th>
+    
+                    {% if stage.stage_name == "TokenizationStage" or stage.stage_name == "MorphologyStage" or stage.stage_name == "TokenEncodingStage" %}
+                        <th>Original Tokens</th>
+                    {% endif %}
+    
+                    {% if stage.stage_name == "MorphologyStage" %}
+                        {% if experiment.configuration.morphology_mode == "stem" or experiment.configuration.morphology_mode == "both" %}
+                            <th>Stemmed Tokens</th>
+                        {% endif %}
+    
+                        {% if experiment.configuration.morphology_mode == "lemma" or experiment.configuration.morphology_mode == "both" %}
+                            <th>Lemmatized Tokens</th>
+                        {% endif %}
+                    {% endif %}
+    
                     {% if stage.stage_name == "TokenEncodingStage" %}
-                        <th>Tokens</th>
                         <th>Token IDs</th>
                     {% endif %}
                 </tr>
             </thead>
-
+    
             <tbody>
                 {% for document in stage.output_documents %}
                 <tr>
@@ -118,48 +195,81 @@
                             {{ forloop.counter }}
                         </span>
                     </td>
-
+    
                     <td>
                         <div class="result-text" dir="auto">
                             {{ document.text }}
                         </div>
                     </td>
+    
+                    {% if stage.stage_name == "TokenizationStage" or stage.stage_name == "MorphologyStage" or stage.stage_name == "TokenEncodingStage" %}
+                        <td>
+                            <div class="token-list" dir="ltr">
+                                {% for token in document.tokens %}
+                                    <span class="token-chip" dir="auto">
+                                        <small>{{ forloop.counter0 }}</small>
+                                        {{ token }}
+                                    </span>
+                                {% empty %}
+                                    <span class="empty-result">No tokens available</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                    {% endif %}
+    
+                    {% if stage.stage_name == "MorphologyStage" %}
+                        {% if experiment.configuration.morphology_mode == "stem" or experiment.configuration.morphology_mode == "both" %}
+                            <td>
+                                <div class="token-list" dir="ltr">
+                                    {% for token in document.metadata.morphology.stemmed_tokens %}
+                                        <span class="token-chip" dir="auto">
+                                            <small>{{ forloop.counter0 }}</small>
+                                            {{ token }}
+                                        </span>
+                                    {% empty %}
+                                        <span class="empty-result">No stemmed tokens</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        {% endif %}
+    
+                        {% if experiment.configuration.morphology_mode == "lemma" or experiment.configuration.morphology_mode == "both" %}
+                            <td>
+                                <div class="token-list" dir="ltr">
+                                    {% for token in document.metadata.morphology.lemmatized_tokens %}
+                                        <span class="token-chip" dir="auto">
+                                            <small>{{ forloop.counter0 }}</small>
+                                            {{ token }}
+                                        </span>
+                                    {% empty %}
+                                        <span class="empty-result">No lemmatized tokens</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                        {% endif %}
+                    {% endif %}
+    
                     {% if stage.stage_name == "TokenEncodingStage" %}
-
-                    <td>
-                        <div class="token-list" dir="ltr">
-                            {% for token in document.tokens %}
-                                <span class="token-chip" dir="auto">
-                                    <small>{{ forloop.counter0 }}</small>
-                                    {{ token }}
-                                </span>
-                            {% empty %}
-                                <span class="empty-result">No tokens available</span>
-                            {% endfor %}
-                        </div>
-                    </td>
-                    
-                    <td>
-                        <div class="id-list" dir="ltr">
-                            {% for token_id in document.token_ids %}
-                                <span class="id-chip">{{ token_id }}</span>
-                            {% empty %}
-                                <span class="empty-result">No IDs available</span>
-                            {% endfor %}
-                        </div>
-                    </td>
-                    
+                        <td>
+                            <div class="id-list" dir="ltr">
+                                {% for token_id in document.token_ids %}
+                                    <span class="id-chip">{{ token_id }}</span>
+                                {% empty %}
+                                    <span class="empty-result">No IDs available</span>
+                                {% endfor %}
+                            </div>
+                        </td>
                     {% endif %}
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="4">No output documents available.</td>
+                    <td colspan="5">No output documents available.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-
+    
 </div>
 
 {% empty %}

@@ -13,28 +13,32 @@ class TokenEncodingStage(ProcessingStage):
         vocabulary: Vocabulary,
         add_bos: bool = False,
         add_eos: bool = False,
+        use_existing_tokens: bool = False,
     ):
         self.tokenizer = tokenizer
         self.vocabulary = vocabulary
         self.add_bos = add_bos
         self.add_eos = add_eos
+        self.use_existing_tokens = use_existing_tokens
 
     def process(self, document: Document) -> Document:
 
         if not isinstance(document, Document):
             raise TypeError("Input must be a Document instance.")
 
-        # Step 1: Convert text into tokens
-        tokens = self.tokenizer.tokenize(document.text)
+        # Use existing tokens or tokenize the document text.
+        if self.use_existing_tokens:
+            tokens = document.tokens
+        else:
+            tokens = self.tokenizer.tokenize(document.text)
 
-        # Step 2: Convert tokens into numerical IDs
+        # Convert tokens into numerical IDs.
         token_ids = self.vocabulary.encode(
             tokens,
             add_bos=self.add_bos,
             add_eos=self.add_eos,
         )
 
-        # Step 3: Store the results in the document
         document.tokens = tokens
         document.token_ids = token_ids
 

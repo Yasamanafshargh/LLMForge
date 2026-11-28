@@ -172,6 +172,8 @@ def run_experiment(request):
             dataset = form.cleaned_data["dataset"]
             pipeline_type = form.cleaned_data["pipeline_type"]
             experiment_name = form.cleaned_data["name"]
+            morphology_language = form.cleaned_data["morphology_language"]
+            morphology_mode = form.cleaned_data["morphology_mode"]  
 
             try:
                 # Load dataset documents
@@ -189,12 +191,19 @@ def run_experiment(request):
                 pipeline = PipelineFactory.create(
                     pipeline_type,
                     documents=documents,
+                    morphology_language=morphology_language,
+                    morphology_mode=morphology_mode,
                 )
                 result = PipelineService().execute(
                     pipeline=pipeline,
                     documents=documents,
                     dataset=dataset,
                     experiment_name=experiment_name,
+                    configuration={
+                        "pipeline_type": pipeline_type,
+                        "morphology_language": morphology_language,
+                        "morphology_mode": morphology_mode,
+                    },
                 )
 
                 messages.success(

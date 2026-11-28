@@ -45,30 +45,7 @@ class DatasetUploadForm(forms.ModelForm):
             )
 
         return file
-class ExperimentRunForm(forms.Form):
 
-    name = forms.CharField(
-        max_length=255,
-        label="Experiment Name",
-        widget=forms.TextInput(attrs={
-            "placeholder": "e.g. Persian Text Preprocessing",
-        }),
-    )
-
-    dataset = forms.ModelChoiceField(
-        queryset=Dataset.objects.order_by("-created_at"),
-        label="Select Dataset",
-        empty_label="Choose a dataset",
-    )
-
-    pipeline_type = forms.ChoiceField(
-        label="Select Pipeline",
-        choices=[
-            ("normalization", "Persian Normalization"),
-            ("normalization_chunking", "Normalization + Chunking"),
-            ("full_preprocessing", "Full Preprocessing"),
-        ],
-    )
 
 class ExperimentRunForm(forms.Form):
 
@@ -91,6 +68,31 @@ class ExperimentRunForm(forms.Form):
         choices=[
             ("normalization", "Persian Normalization"),
             ("normalization_chunking", "Normalization + Chunking"),
+            ("tokenization", "Tokenization"),
+            ("morphology", "Tokenization + Morphology"),
             ("full_preprocessing", "Full Preprocessing"),
+            (
+                "full_preprocessing_morphology",
+                "Full Preprocessing + Morphology",
+            ),
         ],
+    )
+
+    morphology_language = forms.ChoiceField(
+        label="Morphology Language",
+        choices=[
+            ("english", "English"),
+            ("persian", "Persian"),
+        ],
+        initial="persian",
+    )
+
+    morphology_mode = forms.ChoiceField(
+        label="Morphology Mode",
+        choices=[
+            ("stem", "Stemming"),
+            ("lemma", "Lemmatization"),
+            ("both", "Both"),
+        ],
+        initial="both",
     )
