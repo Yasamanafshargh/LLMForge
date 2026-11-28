@@ -1,4 +1,4 @@
-
+import math
 import pytest
 
 from llmforge.stopwords import StopWordAnalyzer
@@ -70,3 +70,107 @@ def test_invalid_input(analyzer):
     with pytest.raises(TypeError):
         analyzer.analyze(123)
 
+
+def test_find_probable_stopwords(analyzer):
+    documents = [
+        "the cat is sleeping in the house",
+        "the dog is playing in the garden",
+        "the bird is sleeping in the garden",
+        "the cat is playing in the house",
+        "the dog is sleeping in the house",
+    ]
+
+    results = analyzer.find_probable_stopwords(
+        documents,
+        min_document_frequency=0.6,
+    )
+
+    words = {result.word for result in results}
+
+    assert "sleeping" in words
+    assert "house" in words
+
+    # Predefined stop words must be excluded.
+    assert "the" not in words
+    assert "is" not in words
+    assert "in" not in words
+
+
+def test_document_frequency(analyzer):
+    documents = [
+        "cat sleeping house",
+        "dog sleeping garden",
+        "bird sleeping garden",
+        "cat playing house",
+        "dog sleeping house",
+    ]
+
+    results = analyzer.find_probable_stopwords(
+        documents,
+        min_document_frequency=0.6,
+    )
+
+    sleeping = next(
+        result for result in results
+        if result.word == "sleeping"
+    )
+
+    assert sleeping.term_frequency == 4
+    assert sleeping.document_frequency == 4
+    assert sleeping.document_frequency_ratio == 0.8
+
+
+def test_idf_calculation(analyzer):
+    documents = [
+        "cat sleeping house",
+        "dog sleeping garden",
+        "bird sleeping garden",
+        "cat playing house",
+        "dog sleeping house",
+    ]
+
+    results = analyzer.find_probable_stopwords(
+        documents,
+        min_document_frequency=0.6,
+    )
+
+    sleeping = next(
+        result for result in results
+        if result.word == "sleeping"
+    )
+
+    expected_idf = math.log((5 + 1) / (4 + 1)) + 1
+
+    assert math.isclose(
+        sleeping.idf,
+        expected_idf,
+        rel_tol=1e-4,
+    )
+
+
+def test_empty_documents(analyzer):
+    with pytest.raises(ValueError):
+        analyzer.find_probable_stopwords([])
+
+
+def test_invalid_document_type(analyzer):
+    with pytest.raises(TypeError):
+        analyzer.find_probable_stopwords(
+            ["valid document", 123]
+        )
+
+
+def test_invalid_document_frequency_threshold(analyzer):
+    with pytest.raises(ValueError):
+        analyzer.find_probable_stopwords(
+            ["cat sleeping", "dog sleeping"],
+            min_document_frequency=1.5,
+        )
+
+
+def test_invalid_language_in_discovery(analyzer):
+    with pytest.raises(ValueError):
+        analyzer.find_probable_stopwords(
+            ["cat sleeping", "dog sleeping"],
+            languages=("unknown",),
+        )
