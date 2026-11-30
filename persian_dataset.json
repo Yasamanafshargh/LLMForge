@@ -1,0 +1,63 @@
+
+[
+  {
+    "id": 1,
+    "text": "هوش مصنوعی یکی از مهم‌ترین فناوری‌های دنیای امروز است.",
+    "category": "technology",
+    "sentiment": "positive"
+  },
+  {
+    "id": 2,
+    "text": "یادگیری ماشین به کامپیوترها کمک می‌کند تا از داده‌ها الگوهای جدیدی پیدا کنند.",
+    "category": "technology",
+    "sentiment": "positive"
+  },
+  {
+    "id": 3,
+    "text": "امروز هوا بسیار خوب و آفتابی است.",
+    "category": "daily_life",
+    "sentiment": "positive"
+  },
+  {
+    "id": 4,
+    "text": "من از کیفیت این محصول راضی نیستم و قیمت آن بسیار زیاد است.",
+    "category": "product_review",
+    "sentiment": "negative"
+  },
+  {
+    "id": 5,
+    "text": "دانشجویان برای موفقیت در دانشگاه باید برنامه‌ریزی دقیقی داشته باشند.",
+    "category": "education",
+    "sentiment": "neutral"
+  },
+  {
+    "id": 6,
+    "text": "پردازش زبان طبیعی به سیستم‌های کامپیوتری امکان درک و تحلیل زبان انسان را می‌دهد.",
+    "category": "technology",
+    "sentiment": "positive"
+  },
+  {
+    "id": 7,
+    "text": "کتاب خواندن باعث افزایش دانش و تقویت قدرت تفکر می‌شود.",
+    "category": "education",
+    "sentiment": "positive"
+  },
+  {
+    "id": 8,
+    "text": "امروز به دلیل ترافیک سنگین، دیر به محل کار رسیدم!",
+    "category": "daily_life",
+    "sentiment": "negative"
+  },
+  {
+    "id": 9,
+    "text": "شبکه‌های عصبی مصنوعی از ساختار شبکه‌های عصبی مغز انسان الهام گرفته‌اند.",
+    "category": "technology",
+    "sentiment": "neutral"
+  },
+  {
+    "id": 10,
+    "text": "این دوره آموزشی بسیار مفید بود و مطالب آن به خوبی توضیح داده شدند.",
+    "category": "education",
+    "sentiment": "positive"
+  }
+]

@@ -2,3 +2,6 @@ pydantic
 pyyaml
 pytest
 pytest-django
+spacy
+nltk
+hazm
