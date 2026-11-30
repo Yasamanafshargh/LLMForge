@@ -48,6 +48,23 @@
         </div>
         
         <div class="form-field">
+            <label for="{{ form.tokenizer_type.id_for_label }}">
+                Tokenizer
+            </label>
+            {{ form.tokenizer_type }}
+            {{ form.tokenizer_type.errors }}
+        </div>
+
+        <div class="form-field" id="bpe-merges-field">
+            <label for="{{ form.bpe_num_merges.id_for_label }}">
+                BPE Merge Operations
+            </label>
+            {{ form.bpe_num_merges }}
+            {{ form.bpe_num_merges.errors }}
+            <small>{{ form.bpe_num_merges.help_text }}</small>
+        </div>
+
+        <div class="form-field">
             <label for="{{ form.morphology_language.id_for_label }}">
                 Morphology Language
             </label>
@@ -75,4 +92,23 @@
     </form>
 </div>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const tokenizerSelect = document.getElementById(
+            "{{ form.tokenizer_type.id_for_label }}"
+        );
+    
+        const bpeField = document.getElementById("bpe-merges-field");
+    
+        function updateBPEField() {
+            bpeField.style.display =
+                tokenizerSelect.value === "bpe" ? "block" : "none";
+        }
+    
+        tokenizerSelect.addEventListener("change", updateBPEField);
+    
+        updateBPEField();
+    });
+    </script>
+    
 {% endblock %}

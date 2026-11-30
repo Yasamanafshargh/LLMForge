@@ -77,6 +77,26 @@ class ExperimentRunForm(forms.Form):
             ),
         ],
     )
+    
+    tokenizer_type = forms.ChoiceField(
+        label="Tokenizer",
+        choices=[
+            ("basic", "Basic Tokenizer"),
+            ("whitespace", "Whitespace Tokenizer"),
+            ("character", "Character Tokenizer"),
+            ("bpe", "Byte Pair Encoding (BPE)"),
+        ],
+        initial="basic",
+    
+    )
+    bpe_num_merges = forms.IntegerField(
+        label="BPE Merge Operations",
+        initial=100,
+        min_value=0,
+        max_value=10000,
+        required=False,
+        help_text="Number of merge operations used to train the BPE tokenizer.",
+    )
 
     morphology_language = forms.ChoiceField(
         label="Morphology Language",

@@ -2,7 +2,7 @@
 from llmforge.core.pipeline import Pipeline
 from llmforge.cleaning.persian_stage import PersianNormalizationStage
 from llmforge.chunking.sentence_transform import SentenceChunkTransform
-from llmforge.tokenization.basic_tokenizer import BasicTokenizer
+from llmforge.tokenization import TokenizerFactory
 from llmforge.tokenization.tokenization_stage import TokenizationStage
 from llmforge.encoding.encoder import TokenEncodingStage
 from llmforge.tokenization.vocabulary import Vocabulary
@@ -17,6 +17,8 @@ class PipelineFactory:
         documents=None,
         morphology_language="persian",
         morphology_mode="both",
+        tokenizer_type="basic",
+        bpe_num_merges=100,
     ):
 
         if pipeline_type == "normalization":
@@ -29,13 +31,36 @@ class PipelineFactory:
                 PersianNormalizationStage(),
                 SentenceChunkTransform(),
             ])
+            
+        if pipeline_type in ("tokenization", "morphology"):
 
-        if pipeline_type == "tokenization":
-            return Pipeline([
-                TokenizationStage()
-            ])
+            if tokenizer_type == "bpe":
+                if not documents:
+                    raise ValueError(
+                        "Documents are required to train the BPE tokenizer."
+                    )
 
-        if pipeline_type == "morphology":
+                tokenizer = TokenizerFactory.create(
+                    tokenizer_type="bpe",
+                    corpus=[document.text for document in documents],
+                    num_merges=bpe_num_merges,
+                )
+            else:
+                tokenizer = TokenizerFactory.create(tokenizer_type)
+
+            stages = [
+                TokenizationStage(tokenizer=tokenizer)
+            ]
+
+            if pipeline_type == "morphology":
+                stages.append(
+                    MorphologyStage(
+                        language=morphology_language,
+                        mode=morphology_mode,
+                    )
+                )
+
+            return Pipeline(stages)
             return Pipeline([
                 TokenizationStage(),
                 MorphologyStage(
@@ -54,7 +79,33 @@ class PipelineFactory:
                     "Documents are required to build the vocabulary."
                 )
 
-            tokenizer = BasicTokenizer()
+            if tokenizer_type == "bpe":
+                if not documents:
+                    raise ValueError(
+                        "Documents are required to train the BPE tokenizer."
+                    )
+
+                normalizer = PersianNormalizationStage()
+                chunker = SentenceChunkTransform()
+
+                bpe_corpus = []
+
+                for document in documents:
+                    normalized = normalizer.process(
+                        document.model_copy(deep=True)
+                    )
+
+                    chunks = chunker.transform(normalized)
+                    bpe_corpus.extend(chunk.text for chunk in chunks)
+
+                tokenizer = TokenizerFactory.create(
+                    tokenizer_type="bpe",
+                    corpus=bpe_corpus,
+                    num_merges=bpe_num_merges,
+                )
+
+            else:
+                tokenizer = TokenizerFactory.create(tokenizer_type)
             vocabulary = Vocabulary()
 
             normalizer = PersianNormalizationStage()

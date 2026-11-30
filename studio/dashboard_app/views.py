@@ -173,7 +173,9 @@ def run_experiment(request):
             pipeline_type = form.cleaned_data["pipeline_type"]
             experiment_name = form.cleaned_data["name"]
             morphology_language = form.cleaned_data["morphology_language"]
-            morphology_mode = form.cleaned_data["morphology_mode"]  
+            morphology_mode = form.cleaned_data["morphology_mode"]
+            tokenizer_type = form.cleaned_data["tokenizer_type"]
+            bpe_num_merges = form.cleaned_data["bpe_num_merges"]  
 
             try:
                 # Load dataset documents
@@ -193,6 +195,8 @@ def run_experiment(request):
                     documents=documents,
                     morphology_language=morphology_language,
                     morphology_mode=morphology_mode,
+                    tokenizer_type=tokenizer_type,
+                    bpe_num_merges=bpe_num_merges if bpe_num_merges is not None else 100,
                 )
                 result = PipelineService().execute(
                     pipeline=pipeline,
@@ -203,6 +207,8 @@ def run_experiment(request):
                         "pipeline_type": pipeline_type,
                         "morphology_language": morphology_language,
                         "morphology_mode": morphology_mode,
+                        "tokenizer_type": tokenizer_type,
+                        "bpe_num_merges": bpe_num_merges if bpe_num_merges is not None else 100,
                     },
                 )
 
