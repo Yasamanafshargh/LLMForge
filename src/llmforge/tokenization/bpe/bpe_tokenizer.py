@@ -4,7 +4,7 @@ from llmforge.tokenization.pre_tokenization import (
     WordPreTokenizer,
     PreTokenizationResult
 )
-
+import re
 
 class BPETokenizer(BaseTokenizer):
 
@@ -16,6 +16,11 @@ class BPETokenizer(BaseTokenizer):
             if pre_tokenizer is not None
             else WordPreTokenizer()
         )
+
+    SPECIAL_TOKEN_PATTERN = re.compile(r"<[A-Z]+_\d+>")
+
+    def is_special_token(self, token: str) -> bool:
+       return bool(self.SPECIAL_TOKEN_PATTERN.fullmatch(token))
 
     def apply_merges(self, symbols: list[str]) -> list[str]:
 
@@ -52,10 +57,14 @@ class BPETokenizer(BaseTokenizer):
         subword_tokens = []
 
         for token in result.tokens:
+
+            if self.is_special_token(token):
+                subword_tokens.append(token)
+                continue
+
             symbols = list(token)
             merged = self.apply_merges(symbols)
             subword_tokens.extend(merged)
-
         return subword_tokens
 
     def tokenize_with_spacing(
@@ -76,7 +85,10 @@ class BPETokenizer(BaseTokenizer):
             # Preserve the separator before the original word.
             separators.append(result.separators[index])
 
-            symbols = self.apply_merges(list(token))
+            if self.is_special_token(token):
+                symbols = [token]
+            else:
+                symbols = self.apply_merges(list(token))
 
             for subword_index, subword in enumerate(symbols):
 

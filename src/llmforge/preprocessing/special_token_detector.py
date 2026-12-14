@@ -76,6 +76,20 @@ class SpecialTokenDetector(ProcessingStage):
 
         # Detect emojis.
         for match in self.EMOJI_PATTERN.finditer(raw_text):
+            value = match.group().strip()
+
+            if not value:
+                continue
+
+            start = match.start()
+            end = start + len(value)
+
+            detected.append({
+                "type": "EMOJI",
+                "value": value,
+                "start": start,
+                "end": end,
+            })
             detected.append({
                 "type": "EMOJI",
                 "value": match.group(),

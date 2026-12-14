@@ -158,7 +158,90 @@
     {% if stage.error %}
         <p class="error-text">{{ stage.error }}</p>
     {% endif %}
+    
+    {% if stage.stage_name == "SpecialTokenDetector" %}
 
+    {% for document in stage.output_documents %}
+
+        {% with metadata=document.metadata %}
+
+        <div class="special-token-results">
+
+            <h4>Document {{ forloop.counter }} — Detection Results</h4>
+
+            <div class="special-token-stats">
+                <div class="stat-card">
+                    <span>Total Detected</span>
+                    <h2>
+                        {{ metadata.special_tokens|length }}
+                    </h2>
+                </div>
+
+                {% for token_type, count in special_token_statistics.items %}
+                    {% if token_type == document.id %}
+                        {% for type, value in count.counts.items %}
+                            <div class="stat-card">
+                                <span>{{ type }}</span>
+                                <h2>{{ value }}</h2>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <h4>Raw Text</h4>
+            <div class="result-text" dir="auto">
+                {{ metadata.raw_text }}
+            </div>
+
+            <h4>Processed Text</h4>
+            <div class="result-text" dir="auto">
+                {{ document.text }}
+            </div>
+
+            <h4>Replacement Mapping</h4>
+
+            <div class="stage-table-wrapper">
+                <table class="stage-results-table">
+                    <thead>
+                        <tr>
+                            <th>Placeholder</th>
+                            <th>Original Value</th>
+                            <th>Type</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in metadata.special_tokens %}
+                            <tr>
+                                <td>
+                                    <code>{{ item.placeholder }}</code>
+                                </td>
+                                <td dir="auto">
+                                    {{ item.value }}
+                                </td>
+                                <td>
+                                    {{ item.type }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3">
+                                    No special tokens detected.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        {% endwith %}
+
+    {% endfor %}
+
+{% endif %}
 
     <div class="stage-table-wrapper">
         <table class="stage-results-table">

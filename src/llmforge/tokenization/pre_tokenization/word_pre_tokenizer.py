@@ -29,12 +29,13 @@ class PreTokenizationResult:
 class WordPreTokenizer:
 
     TOKEN_PATTERN = re.compile(
-        r"[^\W\d_]+(?:\u200c[^\W\d_]+)*"
-        r"|\d+(?:[.,٫]\d+)?"
-        r"|[^\w\s]",
-        re.UNICODE
+    r"<[A-Z]+_\d+>"
+    r"|[^\W\d_]+(?:\u200c[^\W\d_]+)*"
+    r"|\d+(?:[.,٫]\d+)?"
+    r"|[^\w\s]",
+    re.UNICODE
     )
-
+    
     def pre_tokenize(self, text: str) -> PreTokenizationResult:
 
         if not isinstance(text, str):

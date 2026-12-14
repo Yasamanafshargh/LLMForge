@@ -25,7 +25,7 @@ class PipelineFactory:
             return Pipeline([
                 SpecialTokenDetector()
             ])
-            
+
         if pipeline_type == "normalization":
             return Pipeline([
                 PersianNormalizationStage()
@@ -96,10 +96,11 @@ class PipelineFactory:
                 bpe_corpus = []
 
                 for document in documents:
-                    normalized = normalizer.process(
+                    detected = SpecialTokenDetector().process(
                         document.model_copy(deep=True)
                     )
 
+                    normalized = normalizer.process(detected)
                     chunks = chunker.transform(normalized)
                     bpe_corpus.extend(chunk.text for chunk in chunks)
 
@@ -133,10 +134,11 @@ class PipelineFactory:
 
             for document in documents:
 
-                normalized = normalizer.process(
+                detected = SpecialTokenDetector().process(
                     document.model_copy(deep=True)
                 )
 
+                normalized = normalizer.process(detected)
                 chunks = chunker.transform(normalized)
 
                 for chunk in chunks:
@@ -151,6 +153,7 @@ class PipelineFactory:
             vocabulary.build(all_tokens)
 
             stages = [
+                SpecialTokenDetector(),
                 PersianNormalizationStage(),
                 SentenceChunkTransform(),
                 TokenizationStage(tokenizer=tokenizer),

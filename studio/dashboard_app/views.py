@@ -254,6 +254,7 @@ def experiment_history(request):
             "experiments": experiments,
         },
     )
+
 def experiment_detail(request, experiment_id):
     experiment = get_object_or_404(
         Experiment,
@@ -262,15 +263,37 @@ def experiment_detail(request, experiment_id):
 
     stage_executions = experiment.stage_executions.all()
 
+    special_token_statistics = {}
+
+    for stage in stage_executions:
+        if stage.stage_name != "SpecialTokenDetector":
+            continue
+
+        for document in stage.output_documents:
+            special_tokens = document.get(
+                "metadata", {}
+            ).get("special_tokens", [])
+
+            statistics = Counter(
+                item["type"]
+                for item in special_tokens
+            )
+
+            special_token_statistics[document["id"]] = {
+                "counts": dict(statistics),
+                "total": len(special_tokens),
+            }
+
     return render(
         request,
         "dashboard_app/experiment_detail.html",
         {
             "experiment": experiment,
             "stage_executions": stage_executions,
+            "special_token_statistics": special_token_statistics,
         },
     )
-
+    
 def dataset_upload(request):
 
     if request.method == "POST":
