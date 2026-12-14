@@ -66,6 +66,7 @@ class ExperimentRunForm(forms.Form):
     pipeline_type = forms.ChoiceField(
         label="Select Pipeline",
         choices=[
+            ("special_token_detection", "Special Token Detection"),
             ("normalization", "Persian Normalization"),
             ("normalization_chunking", "Normalization + Chunking"),
             ("tokenization", "Tokenization"),

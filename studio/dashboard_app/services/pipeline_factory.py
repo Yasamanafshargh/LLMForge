@@ -7,7 +7,7 @@ from llmforge.tokenization.tokenization_stage import TokenizationStage
 from llmforge.encoding.encoder import TokenEncodingStage
 from llmforge.tokenization.vocabulary import Vocabulary
 from llmforge.morphology.stage import MorphologyStage
-
+from llmforge.preprocessing import SpecialTokenDetector
 
 class PipelineFactory:
 
@@ -21,6 +21,11 @@ class PipelineFactory:
         bpe_num_merges=100,
     ):
 
+        if pipeline_type == "special_token_detection":
+            return Pipeline([
+                SpecialTokenDetector()
+            ])
+            
         if pipeline_type == "normalization":
             return Pipeline([
                 PersianNormalizationStage()
