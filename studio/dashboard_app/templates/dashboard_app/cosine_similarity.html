@@ -280,7 +280,96 @@
         </table>
     </div>
 </section>
+<!-- 08. Conclusion & Interpretation -->
 
+<section class="similarity-panel results-panel conclusion-panel">
+
+    <div class="section-heading">
+        <div>
+            <span class="section-number">08</span>
+            <h2>Conclusion & Interpretation</h2>
+        </div>
+        <span class="section-tag">EXPERIMENT SUMMARY</span>
+    </div>
+
+    <p class="panel-description">
+        A summary of the pairwise similarity results based on TF-IDF
+        document representations.
+    </p>
+
+    <div class="conclusion-grid">
+
+        <!-- Most Similar Pair -->
+        <div class="conclusion-card highest-similarity">
+
+            <span class="conclusion-label">MOST SIMILAR DOCUMENTS</span>
+
+            <strong class="conclusion-score">
+                {{ conclusion.most_similar.score|floatformat:4 }}
+            </strong>
+
+            <span class="conclusion-pair">
+                Document {{ conclusion.most_similar.document_1 }}
+                ↔
+                Document {{ conclusion.most_similar.document_2 }}
+            </span>
+
+            <p>{{ conclusion.most_similar.sentence_1 }}</p>
+            <p>{{ conclusion.most_similar.sentence_2 }}</p>
+
+        </div>
+
+        <!-- Least Similar Pair -->
+        <div class="conclusion-card lowest-similarity">
+
+            <span class="conclusion-label">LEAST SIMILAR DOCUMENTS</span>
+
+            <strong class="conclusion-score">
+                {{ conclusion.least_similar.score|floatformat:4 }}
+            </strong>
+
+            <span class="conclusion-pair">
+                Document {{ conclusion.least_similar.document_1 }}
+                ↔
+                Document {{ conclusion.least_similar.document_2 }}
+            </span>
+
+            <p>{{ conclusion.least_similar.sentence_1 }}</p>
+            <p>{{ conclusion.least_similar.sentence_2 }}</p>
+
+        </div>
+
+    </div>
+
+    <div class="conclusion-explanation">
+
+        <h3>What do these results tell us?</h3>
+
+        <p>
+            The highest similarity score identifies the pair of documents
+            with the greatest similarity in their TF-IDF vector representations.
+            The lowest score identifies the pair with the least similarity.
+        </p>
+
+        <p>
+            Cosine similarity measures the angle-based similarity between
+            two vectors. A score closer to 1 indicates greater similarity
+            in their feature representations, while a score closer to 0
+            indicates less similarity.
+        </p>
+
+        <div class="conclusion-note">
+            <strong>Important observation</strong>
+            <p>
+                TF-IDF cosine similarity measures lexical similarity based
+                on shared weighted terms. It does not necessarily capture
+                semantic meaning or understand the context of a sentence.
+            </p>
+        </div>
+
+    </div>
+
+</section>
 {% endif %}
 
 {% endblock %}

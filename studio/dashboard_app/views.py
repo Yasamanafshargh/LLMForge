@@ -11,17 +11,59 @@ from .services.pipeline_service import PipelineService
 from llmforge.core.document import Document
 from dashboard_app.services.pipeline_factory import PipelineFactory
 from collections import Counter
-from dashboard_app.models import Experiment
+from dashboard_app.models import Experiment, StageExecution
 import traceback
 from llmforge.similarity.cosine_similarity import CosineSimilarity
 from llmforge.tokenization import BasicTokenizer
 from llmforge.vectorization.bow_vectorizer import BagOfWordsVectorizer
 from llmforge.weighting.tfidf import TFIDFVectorizer
 from llmforge.similarity.cosine_similarity import CosineSimilarity
+from django.db.models import Sum
 
 def dashboard(request):
-    return render(request, "dashboard_app/dashboard.html")
+    dataset_count = Dataset.objects.count()
+    experiment_count = Experiment.objects.count()
 
+    total_documents = (
+        Dataset.objects.aggregate(total=Sum("document_count"))["total"] or 0
+    )
+
+    completed_experiments = Experiment.objects.filter(
+        status="completed"
+    ).count()
+
+    failed_experiments = Experiment.objects.filter(
+        status="failed"
+    ).count()
+
+    running_experiments = Experiment.objects.filter(
+        status="running"
+    ).count()
+
+    stage_execution_count = StageExecution.objects.count()
+
+    recent_experiments = (
+        Experiment.objects
+        .select_related("dataset")
+        .order_by("-created_at")[:5]
+    )
+
+    context = {
+        "dataset_count": dataset_count,
+        "experiment_count": experiment_count,
+        "total_documents": total_documents,
+        "completed_experiments": completed_experiments,
+        "failed_experiments": failed_experiments,
+        "running_experiments": running_experiments,
+        "stage_execution_count": stage_execution_count,
+        "recent_experiments": recent_experiments,
+    }
+
+    return render(
+        request,
+        "dashboard_app/dashboard.html",
+        context,
+    )
 
 def dataset_list(request):
     datasets = Dataset.objects.order_by("-created_at")
@@ -397,6 +439,36 @@ def cosine_similarity_lab(request):
             similarity_matrix = CosineSimilarity.calculate_matrix(
                 tfidf_vectors
             )
+            # 5. Conclusion and interpretation
+
+            document_pairs = []
+
+            for i in range(len(sentences)):
+                for j in range(i + 1, len(sentences)):
+                    score = float(similarity_matrix[i][j])
+
+                    document_pairs.append({
+                        "document_1": i + 1,
+                        "document_2": j + 1,
+                        "sentence_1": sentences[i],
+                        "sentence_2": sentences[j],
+                        "score": score,
+                    })
+
+            most_similar = max(
+                document_pairs,
+                key=lambda pair: pair["score"]
+            )
+
+            least_similar = min(
+                document_pairs,
+                key=lambda pair: pair["score"]
+            )
+
+            context["conclusion"] = {
+                "most_similar": most_similar,
+                "least_similar": least_similar,
+            }
 
             # Store intermediate results for the UI
             context["tokenized_documents"] = list(

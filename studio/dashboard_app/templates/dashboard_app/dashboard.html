@@ -1,254 +1,345 @@
 
 {% extends "dashboard_app/base.html" %}
 
-{% block title %}Dashboard | LLMForge Studio{% endblock %}
+{% block title %}Research Dashboard | LLMForge Studio{% endblock %}
 {% block page_name %}Dashboard{% endblock %}
 
 {% block content %}
 
-<!-- Page Heading -->
-<div class="page-heading">
+<!-- Header -->
+<div class="page-heading dashboard-heading">
     <div>
-        <span class="eyebrow">PROJECT OVERVIEW</span>
+        <span class="eyebrow">LLMFORGE / RESEARCH ENVIRONMENT</span>
         <h1>Research Dashboard</h1>
         <p>
-            Monitor your LLM preprocessing framework
-            and explore its development.
+            An overview of the NLP framework, implemented algorithms,
+            experiments, and ongoing research.
         </p>
     </div>
 
     <div class="version-tag">
         <span class="version-dot"></span>
-        LLMForge v0.1.0
+        LLMForge v0.2.0
     </div>
 </div>
 
 
-<!-- Overview Cards -->
-<div class="overview-grid">
+<!-- Statistics -->
+<div class="dashboard-stats-grid">
 
-    <div class="overview-card">
-        <div class="card-top">
-            <span class="card-label">Framework</span>
-            <span class="card-icon orange">◈</span>
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <span>DATASETS</span>
+            <span class="dashboard-stat-icon">01</span>
         </div>
-        <h2>LLMForge Core</h2>
-        <p>Modular preprocessing engine</p>
-        <span class="card-status">Development</span>
+        <strong>{{ dataset_count }}</strong>
+        <small>Registered datasets</small>
+        <a href="{% url 'dataset_list' %}">View datasets →</a>
     </div>
 
-    <div class="overview-card">
-        <div class="card-top">
-            <span class="card-label">Architecture</span>
-            <span class="card-icon blue">⌘</span>
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <span>DOCUMENTS</span>
+            <span class="dashboard-stat-icon">02</span>
         </div>
-        <h2>Modular Pipeline</h2>
-        <p>Independent processing stages</p>
-        <span class="card-status">Implemented</span>
+        <strong>{{ total_documents }}</strong>
+        <small>Documents across datasets</small>
+        <a href="{% url 'dataset_list' %}">Explore data →</a>
     </div>
 
-    <div class="overview-card">
-        <div class="card-top">
-            <span class="card-label">Language Support</span>
-            <span class="card-icon purple">文</span>
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <span>EXPERIMENTS</span>
+            <span class="dashboard-stat-icon">03</span>
         </div>
-        <h2>Persian + English</h2>
-        <p>Multilingual text processing</p>
-        <span class="card-status">Implemented</span>
+        <strong>{{ experiment_count }}</strong>
+        <small>
+            {{ completed_experiments }} completed ·
+            {{ running_experiments }} running
+        </small>
+        <a href="{% url 'experiment_history' %}">View experiments →</a>
     </div>
 
-    <div class="overview-card">
-        <div class="card-top">
-            <span class="card-label">Tokenizer</span>
-            <span class="card-icon green">⌗</span>
+    <div class="dashboard-stat-card">
+        <div class="dashboard-stat-top">
+            <span>STAGE EXECUTIONS</span>
+            <span class="dashboard-stat-icon">04</span>
         </div>
-        <h2>BPE</h2>
-        <p>Custom tokenizer implementation</p>
-        <span class="card-status">Development</span>
+        <strong>{{ stage_execution_count }}</strong>
+        <small>Recorded pipeline executions</small>
+        <a href="{% url 'pipeline_explorer' %}">Explore pipeline →</a>
     </div>
 
 </div>
 
 
-<!-- Pipeline Section -->
-<div class="section-heading">
+<!-- Architecture -->
+<div class="dashboard-section-heading">
     <div>
-        <h2>Preprocessing Pipeline</h2>
-        <p>Overview of the framework architecture</p>
+        <span class="eyebrow">SYSTEM ARCHITECTURE</span>
+        <h2>Text Processing Architecture</h2>
+        <p>From raw documents to numerical similarity analysis.</p>
     </div>
 
-    <a href="#" class="text-link">Explore Pipeline →</a>
+    <a href="{% url 'pipeline_explorer' %}" class="text-link">
+        Open Pipeline Explorer →
+    </a>
+</div>
+
+<div class="dashboard-architecture">
+
+    <div class="architecture-step">
+        <span class="architecture-index">01</span>
+        <h3>Data Ingestion</h3>
+        <p>TXT · JSON · JSONL · CSV</p>
+        <span class="architecture-tag">DATA</span>
+    </div>
+
+    <div class="architecture-connector">→</div>
+
+    <div class="architecture-step">
+        <span class="architecture-index">02</span>
+        <h3>Normalization</h3>
+        <p>Unicode · Persian · Special Tokens</p>
+        <span class="architecture-tag">TEXT</span>
+    </div>
+
+    <div class="architecture-connector">→</div>
+
+    <div class="architecture-step">
+        <span class="architecture-index">03</span>
+        <h3>Tokenization</h3>
+        <p>Basic Tokenizer · Word Tokens</p>
+        <span class="architecture-tag">TOKENS</span>
+    </div>
+
+    <div class="architecture-connector">→</div>
+
+    <div class="architecture-step">
+        <span class="architecture-index">04</span>
+        <h3>Vectorization</h3>
+        <p>BoW · Binary · N-grams</p>
+        <span class="architecture-tag">VECTORS</span>
+    </div>
+
+    <div class="architecture-connector">→</div>
+
+    <div class="architecture-step">
+        <span class="architecture-index">05</span>
+        <h3>Weighting</h3>
+        <p>TF · IDF · TF-IDF</p>
+        <span class="architecture-tag">WEIGHTS</span>
+    </div>
+
+    <div class="architecture-connector">→</div>
+
+    <div class="architecture-step architecture-step-final">
+        <span class="architecture-index">06</span>
+        <h3>Similarity</h3>
+        <p>Cosine Similarity</p>
+        <span class="architecture-tag">ANALYSIS</span>
+    </div>
+
 </div>
 
 
-<div class="pipeline-card">
+<!-- Research Modules -->
+<div class="dashboard-section-heading">
+    <div>
+        <span class="eyebrow">IMPLEMENTATION STATUS</span>
+        <h2>Research Modules</h2>
+        <p>Implemented algorithms and available experiments.</p>
+    </div>
+</div>
 
-    <div class="pipeline-step">
-        <div class="pipeline-number">01</div>
-        <div>
-            <h3>Data Ingestion</h3>
-            <p>TXT · JSON · JSONL · CSV</p>
+<div class="dashboard-module-grid">
+
+    <div class="dashboard-module-card">
+        <div class="module-number">01 / VECTOR REPRESENTATION</div>
+        <h3>Bag of Words</h3>
+        <p>
+            Document representation using vocabulary-based numerical vectors.
+        </p>
+        <div class="module-tags">
+            <span>Count</span>
+            <span>Binary</span>
+            <span>N-grams</span>
         </div>
+        <span class="module-status implemented">Implemented</span>
     </div>
 
-    <div class="pipeline-arrow">→</div>
-
-    <div class="pipeline-step">
-        <div class="pipeline-number">02</div>
-        <div>
-            <h3>Normalization</h3>
-            <p>Unicode · Persian text</p>
+    <div class="dashboard-module-card">
+        <div class="module-number">02 / TERM WEIGHTING</div>
+        <h3>TF – IDF</h3>
+        <p>
+            Term-frequency and inverse-document-frequency weighting
+            for document representation.
+        </p>
+        <div class="module-tags">
+            <span>TF</span>
+            <span>IDF</span>
+            <span>TF-IDF</span>
         </div>
+        <span class="module-status implemented">Implemented</span>
     </div>
 
-    <div class="pipeline-arrow">→</div>
-
-    <div class="pipeline-step">
-        <div class="pipeline-number">03</div>
-        <div>
-            <h3>Chunking</h3>
-            <p>Sentence segmentation</p>
+    <div class="dashboard-module-card">
+        <div class="module-number">03 / SIMILARITY ANALYSIS</div>
+        <h3>Cosine Similarity</h3>
+        <p>
+            Measure similarity between document vectors and
+            generate pairwise similarity matrices.
+        </p>
+        <div class="module-tags">
+            <span>Cosine Score</span>
+            <span>Similarity Matrix</span>
         </div>
+        <a href="{% url 'cosine_similarity_lab' %}" class="module-link">
+            Open Research Lab →
+        </a>
+        <span class="module-status implemented">Implemented</span>
     </div>
 
-    <div class="pipeline-arrow">→</div>
-
-    <div class="pipeline-step">
-        <div class="pipeline-number">04</div>
-        <div>
-            <h3>Tokenization</h3>
-            <p>Word · Basic · BPE</p>
+    <div class="dashboard-module-card">
+        <div class="module-number">04 / PREPROCESSING</div>
+        <h3>Text Normalization</h3>
+        <p>
+            Persian-aware normalization, Unicode processing,
+            and special-token detection.
+        </p>
+        <div class="module-tags">
+            <span>Persian</span>
+            <span>English</span>
+            <span>Special Tokens</span>
         </div>
+        <span class="module-status implemented">Implemented</span>
     </div>
 
-    <div class="pipeline-arrow">→</div>
+</div>
 
-    <div class="pipeline-step">
-        <div class="pipeline-number">05</div>
-        <div>
-            <h3>Encoding</h3>
-            <p>Token IDs · Padding</p>
+
+<!-- Activity and Roadmap -->
+<div class="dashboard-bottom-grid">
+
+    <div class="dashboard-panel">
+        <div class="dashboard-panel-heading">
+            <div>
+                <span class="eyebrow">DATABASE ACTIVITY</span>
+                <h2>Recent Experiments</h2>
+            </div>
+            <a href="{% url 'experiment_history' %}" class="text-link">
+                View all →
+            </a>
+        </div>
+
+        {% if recent_experiments %}
+            <div class="recent-experiment-list">
+                {% for experiment in recent_experiments %}
+                    <a
+                        href="{% url 'experiment_detail' experiment.id %}"
+                        class="recent-experiment-item"
+                    >
+                        <div class="experiment-info">
+                            <strong>{{ experiment.name }}</strong>
+                            <small>
+                                {{ experiment.dataset.name }}
+                                · {{ experiment.created_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+
+                        <span class="experiment-status status-{{ experiment.status }}">
+                            {{ experiment.get_status_display }}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="dashboard-empty-state">
+                <span>—</span>
+                <h3>No experiments yet</h3>
+                <p>Your recent experiments will appear here.</p>
+                <a href="{% url 'run_experiment' %}">
+                    Create your first experiment →
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+
+    <div class="dashboard-panel">
+        <div class="dashboard-panel-heading">
+            <div>
+                <span class="eyebrow">RESEARCH ROADMAP</span>
+                <h2>Next Development Stages</h2>
+            </div>
+        </div>
+
+        <div class="dashboard-roadmap">
+
+            <div class="dashboard-roadmap-item completed">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>Preprocessing & Normalization</strong>
+                    <small>Core text processing pipeline</small>
+                </div>
+                <span class="roadmap-label">DONE</span>
+            </div>
+
+            <div class="dashboard-roadmap-item completed">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>BoW & TF-IDF</strong>
+                    <small>Vectorization and weighting</small>
+                </div>
+                <span class="roadmap-label">DONE</span>
+            </div>
+
+            <div class="dashboard-roadmap-item completed">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>Cosine Similarity</strong>
+                    <small>Similarity computation and analysis</small>
+                </div>
+                <span class="roadmap-label">DONE</span>
+            </div>
+
+            <div class="dashboard-roadmap-item upcoming">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>Co-occurrence Matrix</strong>
+                    <small>Context-based word representation</small>
+                </div>
+                <span class="roadmap-label">PLANNED</span>
+            </div>
+
+            <div class="dashboard-roadmap-item upcoming">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>Word2Vec – CBOW</strong>
+                    <small>Context-to-target prediction</small>
+                </div>
+                <span class="roadmap-label">PLANNED</span>
+            </div>
+
+            <div class="dashboard-roadmap-item upcoming">
+                <span class="roadmap-dot"></span>
+                <div>
+                    <strong>Word2Vec – Skip-gram</strong>
+                    <small>Target-to-context prediction</small>
+                </div>
+                <span class="roadmap-label">PLANNED</span>
+            </div>
+
         </div>
     </div>
 
 </div>
 
 
-<!-- Bottom Sections -->
-<div class="bottom-grid">
-
-    <div class="content-panel">
-        <div class="panel-heading">
-            <div>
-                <h2>Core Components</h2>
-                <p>Implemented framework modules</p>
-            </div>
-        </div>
-
-        <div class="component-list">
-
-            <div class="component-item">
-                <span class="component-indicator"></span>
-                <div>
-                    <strong>Data Ingestion</strong>
-                    <small>Multiple file formats</small>
-                </div>
-                <span class="component-label">Ready</span>
-            </div>
-
-            <div class="component-item">
-                <span class="component-indicator"></span>
-                <div>
-                    <strong>Text Normalization</strong>
-                    <small>Persian-aware processing</small>
-                </div>
-                <span class="component-label">Ready</span>
-            </div>
-
-            <div class="component-item">
-                <span class="component-indicator"></span>
-                <div>
-                    <strong>Text Chunking</strong>
-                    <small>Sentence-based segmentation</small>
-                </div>
-                <span class="component-label">Ready</span>
-            </div>
-
-            <div class="component-item">
-                <span class="component-indicator"></span>
-                <div>
-                    <strong>Tokenization & BPE</strong>
-                    <small>Custom tokenizer architecture</small>
-                </div>
-                <span class="component-label">Ready</span>
-            </div>
-
-            <div class="component-item">
-                <span class="component-indicator"></span>
-                <div>
-                    <strong>Training Preparation</strong>
-                    <small>Sequences and batch collation</small>
-                </div>
-                <span class="component-label">Ready</span>
-            </div>
-
-        </div>
-    </div>
-
-
-    <div class="content-panel">
-        <div class="panel-heading">
-            <div>
-                <h2>Development Roadmap</h2>
-                <p>Research and implementation stages</p>
-            </div>
-        </div>
-
-        <div class="roadmap">
-
-            <div class="roadmap-item completed">
-                <span class="roadmap-marker"></span>
-                <div>
-                    <strong>Preprocessing Core</strong>
-                    <small>Implemented and tested</small>
-                </div>
-            </div>
-
-            <div class="roadmap-item current">
-                <span class="roadmap-marker"></span>
-                <div>
-                    <strong>Studio Interface</strong>
-                    <small>Currently in development</small>
-                </div>
-            </div>
-
-            <div class="roadmap-item">
-                <span class="roadmap-marker"></span>
-                <div>
-                    <strong>Experiment Tracking</strong>
-                    <small>Planned</small>
-                </div>
-            </div>
-
-            <div class="roadmap-item">
-                <span class="roadmap-marker"></span>
-                <div>
-                    <strong>Transformer Architecture</strong>
-                    <small>Future development</small>
-                </div>
-            </div>
-
-            <div class="roadmap-item">
-                <span class="roadmap-marker"></span>
-                <div>
-                    <strong>Model Training & Inference</strong>
-                    <small>Future development</small>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
+<!-- Footer note -->
+<div class="dashboard-footer-note">
+    <span>LLMFORGE / NLP RESEARCH PLATFORM</span>
+    <span>Modular Architecture · Experimental Development</span>
 </div>
 
 {% endblock %}
