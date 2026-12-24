@@ -13,6 +13,11 @@ from dashboard_app.services.pipeline_factory import PipelineFactory
 from collections import Counter
 from dashboard_app.models import Experiment
 import traceback
+from llmforge.similarity.cosine_similarity import CosineSimilarity
+from llmforge.tokenization import BasicTokenizer
+from llmforge.vectorization.bow_vectorizer import BagOfWordsVectorizer
+from llmforge.weighting.tfidf import TFIDFVectorizer
+from llmforge.similarity.cosine_similarity import CosineSimilarity
 
 def dashboard(request):
     return render(request, "dashboard_app/dashboard.html")
@@ -326,4 +331,91 @@ def dataset_upload(request):
         request,
         "dashboard_app/dataset_upload.html",
         {"form": form},
+    )
+
+
+
+def cosine_similarity_lab(request):
+
+    context = {
+        "input_sentences": (
+            "Machine learning is interesting.\n"
+            "Deep learning uses neural networks.\n"
+            "Machine learning is powerful."
+        ),
+        "tokenized_documents": None,
+        "vocabulary": None,
+        "bow_vectors": None,
+        "tfidf_vectors": None,
+        "similarity_matrix": None,
+        "error": None,
+    }
+
+    if request.method == "POST":
+
+        input_sentences = request.POST.get(
+            "input_sentences", ""
+        ).strip()
+
+        context["input_sentences"] = input_sentences
+
+        try:
+            sentences = [
+                line.strip()
+                for line in input_sentences.splitlines()
+                if line.strip()
+            ]
+
+            if len(sentences) < 2:
+                raise ValueError(
+                    "Please enter at least two sentences."
+                )
+
+            # 1. Tokenization
+            tokenizer = BasicTokenizer()
+
+            tokenized_documents = [
+                tokenizer.tokenize(sentence)
+                for sentence in sentences
+            ]
+
+            # 2. Bag of Words
+            bow_vectorizer = BagOfWordsVectorizer(mode="count")
+
+            bow_vectors = bow_vectorizer.fit_transform(
+                tokenized_documents
+            )
+
+            # 3. TF-IDF
+            tfidf_vectorizer = TFIDFVectorizer()
+
+            tfidf_vectors = tfidf_vectorizer.fit_transform(
+                bow_vectors
+            )
+
+            # 4. Cosine Similarity
+            similarity_matrix = CosineSimilarity.calculate_matrix(
+                tfidf_vectors
+            )
+
+            # Store intermediate results for the UI
+            context["tokenized_documents"] = list(
+                zip(sentences, tokenized_documents)
+            )
+
+            context["vocabulary"] = (
+                bow_vectorizer.get_feature_names_out()
+            )
+
+            context["bow_vectors"] = bow_vectors
+            context["tfidf_vectors"] = tfidf_vectors
+            context["similarity_matrix"] = similarity_matrix
+
+        except (ValueError, TypeError, RuntimeError) as exc:
+            context["error"] = str(exc)
+
+    return render(
+        request,
+        "dashboard_app/cosine_similarity.html",
+        context,
     )

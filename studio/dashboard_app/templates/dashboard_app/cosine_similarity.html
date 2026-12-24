@@ -1,0 +1,286 @@
+
+{% extends "dashboard_app/base.html" %}
+
+{% block title %}Cosine Similarity | LLMForge Studio{% endblock %}
+{% block page_name %}Cosine Similarity{% endblock %}
+
+{% block content %}
+
+<div class="research-header">
+    <div>
+        <div class="research-eyebrow">NLP WORKSPACE / EXPERIMENT 01</div>
+        <h1>Cosine Similarity</h1>
+        <p>Analyze semantic relationships between text documents using TF-IDF representations.</p>
+    </div>
+    <div class="research-status">
+        <span class="status-indicator"></span>
+        NLP ENGINE READY
+    </div>
+</div>
+
+<div class="similarity-layout">
+
+    <section class="similarity-panel input-panel">
+        <div class="section-heading">
+            <div>
+                <span class="section-number">01</span>
+                <h2>Document Input</h2>
+            </div>
+            <span class="section-tag">TEXT DATA</span>
+        </div>
+
+        <p class="panel-description">
+            Enter one document per line to compare their similarity.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="input-label" for="input-sentences">
+                DOCUMENT COLLECTION
+            </label>
+
+            <textarea
+                id="input-sentences"
+                name="input_sentences"
+                class="vector-input research-textarea"
+                rows="8"
+                placeholder="Enter your sentences here..."
+            >{{ input_sentences }}</textarea>
+
+            <div class="input-footer">
+                <span>One sentence per line</span>
+                <button type="submit" class="primary-button">
+                    Run Analysis →
+                </button>
+            </div>
+        </form>
+
+        {% if error %}
+            <div class="similarity-error">{{ error }}</div>
+        {% endif %}
+    </section>
+
+    <section class="similarity-panel pipeline-panel">
+        <div class="section-heading">
+            <div>
+                <span class="section-number">02</span>
+                <h2>Analysis Pipeline</h2>
+            </div>
+        </div>
+
+        <div class="pipeline-steps">
+            <div class="pipeline-step">
+                <span class="pipeline-index">01</span>
+                <div>
+                    <strong>Tokenization</strong>
+                    <small>Text → Tokens</small>
+                </div>
+                <span class="pipeline-check">✓</span>
+            </div>
+
+            <div class="pipeline-step">
+                <span class="pipeline-index">02</span>
+                <div>
+                    <strong>Bag of Words</strong>
+                    <small>Tokens → Count vectors</small>
+                </div>
+                <span class="pipeline-check">✓</span>
+            </div>
+
+            <div class="pipeline-step">
+                <span class="pipeline-index">03</span>
+                <div>
+                    <strong>TF-IDF</strong>
+                    <small>Count vectors → Weighted vectors</small>
+                </div>
+                <span class="pipeline-check">✓</span>
+            </div>
+
+            <div class="pipeline-step">
+                <span class="pipeline-index">04</span>
+                <div>
+                    <strong>Cosine Similarity</strong>
+                    <small>Weighted vectors → Similarity matrix</small>
+                </div>
+                <span class="pipeline-check">✓</span>
+            </div>
+        </div>
+
+        <div class="pipeline-note">
+            <strong>Methodology</strong>
+            <p>All documents share a common vocabulary and TF-IDF feature space before pairwise comparison.</p>
+        </div>
+    </section>
+
+</div>
+
+{% if tokenized_documents is not None %}
+
+<section class="similarity-panel results-panel">
+    <div class="section-heading">
+        <div>
+            <span class="section-number">03</span>
+            <h2>Analysis Overview</h2>
+        </div>
+        <span class="section-tag">COMPLETED</span>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <span>DOCUMENTS</span>
+            <strong>{{ tokenized_documents|length }}</strong>
+            <small>Input sentences</small>
+        </div>
+
+        <div class="metric-card">
+            <span>VOCABULARY</span>
+            <strong>{{ vocabulary|length }}</strong>
+            <small>Unique features</small>
+        </div>
+
+        <div class="metric-card">
+            <span>VECTOR SIZE</span>
+            <strong>{{ vocabulary|length }}</strong>
+            <small>Dimensions per vector</small>
+        </div>
+
+        <div class="metric-card">
+            <span>COMPARISONS</span>
+            <strong>{% widthratio tokenized_documents|length 1 tokenized_documents|length %}</strong>
+            <small>Documents processed</small>
+        </div>
+    </div>
+</section>
+
+<section class="similarity-panel results-panel">
+    <div class="section-heading">
+        <div>
+            <span class="section-number">04</span>
+            <h2>Similarity Heatmap</h2>
+        </div>
+        <span class="section-tag">COSINE SCORES</span>
+    </div>
+
+    <p class="panel-description">
+        Each cell represents the cosine similarity between two documents.
+        The diagonal represents each document compared with itself.
+    </p>
+
+    <div class="heatmap-legend">
+        <span>Low similarity</span>
+        <div class="legend-gradient"></div>
+        <span>High similarity</span>
+    </div>
+
+    <div class="matrix-container">
+        <table class="similarity-table heatmap-table">
+            <thead>
+                <tr>
+                    <th>DOCUMENT</th>
+                    {% for row in similarity_matrix %}
+                        <th>D{{ forloop.counter }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in similarity_matrix %}
+                    <tr>
+                        <th>D{{ forloop.counter }}</th>
+
+                        {% for value in row %}
+                        <td class="heatmap-cell"
+                            style="background-color: rgba(232, 121, 53, {{ value|floatformat:2 }});">
+                            <span>{{ value|floatformat:4 }}</span>
+                        </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="similarity-panel results-panel">
+    <div class="section-heading">
+        <div>
+            <span class="section-number">05</span>
+            <h2>Document Tokenization</h2>
+        </div>
+    </div>
+
+    {% for sentence, tokens in tokenized_documents %}
+        <div class="token-result">
+            <strong>DOCUMENT {{ forloop.counter }}</strong>
+            <p>{{ sentence }}</p>
+            <div class="token-list">
+                {% for token in tokens %}
+                    <span class="token-chip">{{ token }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</section>
+
+<section class="similarity-panel results-panel">
+    <div class="section-heading">
+        <div>
+            <span class="section-number">06</span>
+            <h2>Feature Vocabulary</h2>
+        </div>
+    </div>
+
+    <div class="token-list">
+        {% for word in vocabulary %}
+            <span class="token-chip">
+                {{ forloop.counter0 }} · {{ word }}
+            </span>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="similarity-panel results-panel">
+    <div class="section-heading">
+        <div>
+            <span class="section-number">07</span>
+            <h2>Vector Representations</h2>
+        </div>
+    </div>
+
+    <h3>Bag of Words</h3>
+    <div class="matrix-container">
+        <table class="similarity-table">
+            <tbody>
+                {% for vector in bow_vectors %}
+                    <tr>
+                        <th>Document {{ forloop.counter }}</th>
+                        {% for value in vector %}
+                            <td>{{ value }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="vector-subheading">TF-IDF</h3>
+    <div class="matrix-container">
+        <table class="similarity-table">
+            <tbody>
+                {% for vector in tfidf_vectors %}
+                    <tr>
+                        <th>Document {{ forloop.counter }}</th>
+                        {% for value in vector %}
+                            <td>{{ value|floatformat:4 }}</td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endif %}
+
+{% endblock %}

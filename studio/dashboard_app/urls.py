@@ -38,4 +38,9 @@ urlpatterns = [
         views.dataset_list,
         name="dataset_list",
     ),
+    path(
+    "similarity/",
+    views.cosine_similarity_lab,
+    name="cosine_similarity_lab",
+    ),
 ]

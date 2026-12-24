@@ -52,7 +52,14 @@
                     <span class="nav-icon">◷</span>
                     <span>Experiment History</span>
                 </a>
-            
+
+                <a href="{% url 'cosine_similarity_lab' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'cosine_similarity_lab' %}active{% endif %}">
+                <span class="nav-icon">∠</span>
+                <span>Cosine Similarity</span>
+                </a>
+
+        
                 <a href="#" class="nav-item">
                     <span class="nav-icon">⌗</span>
                     <span>Tokenizer Lab</span>
