@@ -66,22 +66,16 @@ class PipelineFactory:
                 )
 
             return Pipeline(stages)
-            return Pipeline([
-                TokenizationStage(),
-                MorphologyStage(
-                    language=morphology_language,
-                    mode=morphology_mode,
-                ),
-            ])
+
 
         if pipeline_type in (
             "full_preprocessing",
             "full_preprocessing_morphology",
         ):
 
-            if documents is None:
+            if not documents:
                 raise ValueError(
-                    "Documents are required to build the vocabulary."
+                    "A non-empty document collection is required to build the vocabulary."
                 )
 
             if tokenizer_type == "bpe":

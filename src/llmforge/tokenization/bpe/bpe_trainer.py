@@ -1,10 +1,12 @@
-
+import re 
 from collections import Counter
 from llmforge.tokenization.bpe.bpe_model import BPEModel
 from llmforge.tokenization.pre_tokenization import WordPreTokenizer
 
 
 class BPETrainer:
+
+    SPECIAL_TOKEN_PATTERN = re.compile(r"<[A-Z]+_\d+>")
 
     def __init__(self, pre_tokenizer=None):
         self.pre_tokenizer = (
@@ -81,8 +83,10 @@ class BPETrainer:
             result = self.pre_tokenizer.pre_tokenize(text)
 
             for token in result.tokens:
-                tokenized_corpus.append(list(token))
-
+                if self.SPECIAL_TOKEN_PATTERN.fullmatch(token):
+                    tokenized_corpus.append([token])
+                else:
+                    tokenized_corpus.append(list(token))
                 # Store the initial character vocabulary before merging.
         self.initial_vocabulary = list(
             dict.fromkeys(

@@ -9,6 +9,17 @@ class PersianNormalizationStage(ProcessingStage):
     def __init__(self, normalizer: PersianNormalizer | None = None):
         self.normalizer = normalizer or PersianNormalizer()
 
+
     def process(self, document: Document) -> Document:
-        document.text = self.normalizer.normalize(document.text)
+        if not isinstance(document, Document):
+            raise TypeError("Input must be a Document instance.")
+
+        normalized_text = self.normalizer.normalize(document.text)
+
+        if normalized_text != document.text:
+            document.text = normalized_text
+            document.tokens = []
+            document.token_ids = []
+
         return document
+
